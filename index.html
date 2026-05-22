@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>魔法の学校からの脱出</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Maru Gothic ProN', 'BIZ UDRound Gothic', sans-serif;
+      background: #1a0a2e;
+      color: #f0e6ff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1px 1px at 20% 30%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 10%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 60%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 85% 20%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 10% 70%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 35% 85%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 80%, #fff 0%, transparent 100%),
+        radial-gradient(2px 2px at 60% 40%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(2px 2px at 15% 50%, rgba(255,255,255,0.6) 0%, transparent 100%);
+    }
+
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(180,120,255,0.3);
+      border-radius: 20px;
+      padding: 36px 28px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 40px rgba(140,80,255,0.2);
+      position: relative;
+      z-index: 1;
+    }
+
+    .emoji-big { font-size: 56px; margin-bottom: 16px; display: block; }
+
+    h1 {
+      font-size: 22px;
+      font-weight: bold;
+      line-height: 1.5;
+      margin-bottom: 8px;
+      color: #e0c8ff;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #b09fd0;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .phase-label {
+      display: inline-block;
+      background: rgba(140,80,255,0.3);
+      border: 1px solid rgba(180,120,255,0.5);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12px;
+      color: #d0b0ff;
+      margin-bottom: 20px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(180,120,255,0.4);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 22px;
+      color: #fff;
+      text-align: center;
+      outline: none;
+      font-family: inherit;
+      letter-spacing: 0.1em;
+      transition: border-color 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    input:focus { border-color: rgba(200,150,255,0.8); }
+    input.error { border-color: #ff6b8a; animation: shake 0.3s; }
+    input.success { border-color: #6bffb8; }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    button {
+      width: 100%;
+      background: linear-gradient(135deg, #8c50ff, #c070ff);
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:hover { opacity: 0.9; }
+
+    .msg {
+      margin-top: 14px;
+      font-size: 14px;
+      min-height: 20px;
+      transition: opacity 0.3s;
+    }
+
+    .msg.wrong { color: #ff8aa0; }
+    .msg.correct { color: #8affd0; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(180,120,255,0.2);
+      margin: 24px 0;
+    }
+
+    .success-emoji {
+      font-size: 72px;
+      display: block;
+      margin-bottom: 20px;
+      animation: pop 0.5s ease-out;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .success-title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #ffe080;
+      margin-bottom: 12px;
+    }
+
+    .success-msg {
+      font-size: 15px;
+      color: #c0e8ff;
+      line-height: 1.8;
+    }
+
+    .phase3-content {
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.8;
+      color: #e0d0ff;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <!-- フェーズ２入力画面 -->
+  <div class="card screen active" id="screen-phase2">
+    <span class="emoji-big">🔮</span>
+    <div class="phase-label">フェーズ２ クリア確認</div>
+    <h1>魔法の数字を入力せよ</h1>
+    <p class="subtitle">
+      5つの鍵のなぞと<br>
+      フェーズ１の秘密を組み合わせた<br>
+      数字を入力してください。
+    </p>
+    <div class="input-row">
+      <input type="number" id="input-phase2" placeholder="数字" inputmode="numeric">
+    </div>
+    <button onclick="checkPhase2()">確認する</button>
+    <p class="msg" id="msg-phase2"></p>
+  </div>
+
+  <!-- フェーズ３画面 -->
+  <div class="card screen" id="screen-phase3">
+    <span class="emoji-big">✨</span>
+    <div class="phase-label">フェーズ３ 大なぞ</div>
+    <h1>最後のなぞを解け！</h1>
+    <div class="phase3-content" id="phase3-content">
+      <!-- フェーズ３の謎の内容はここに入る -->
+      ここに大なぞの内容が入ります。
+    </div>
+    <hr class="divider">
+    <p class="subtitle">答えのことばを入力してください。</p>
+    <div class="input-row">
+      <input type="text" id="input-phase3" placeholder="ことば" inputmode="hiragana">
+    </div>
+    <button onclick="checkPhase3()">答える</button>
+    <p class="msg" id="msg-phase3"></p>
+  </div>
+
+  <!-- 脱出成功画面 -->
+  <div class="card screen" id="screen-success">
+    <span class="success-emoji">🎉</span>
+    <div class="success-title">脱出成功！</div>
+    <hr class="divider">
+    <p class="success-msg">
+      おめでとうございます！<br>
+      みんなの力で魔法を解き、<br>
+      学校から脱出することができました！<br><br>
+      🏫✨🏫✨🏫
+    </p>
+  </div>
+
+  <script>
+    // ============================
+    // 答えの設定（ここを変更する）
+    // ============================
+    const PHASE2_ANSWER = "1234";    // フェーズ２の計算結果（数字）
+    const PHASE3_ANSWER = "なかま";  // フェーズ３の最終答え（ひらがな）
+
+    // ============================
+    // フェーズ２チェック
+    // ============================
+    function checkPhase2() {
+      const input = document.getElementById("input-phase2");
+      const msg = document.getElementById("msg-phase2");
+      const val = input.value.trim();
+
+      if (val === PHASE2_ANSWER) {
+        input.classList.add("success");
+        msg.className = "msg correct";
+        msg.textContent = "正解！つぎのなぞへ進め…";
+        setTimeout(() => showScreen("screen-phase3"), 1200);
+      } else {
+        input.classList.add("error");
+        msg.className = "msg wrong";
+        msg.textContent = "ちがうようだ… もう一度考えてみよう。";
+        setTimeout(() => input.classList.remove("error"), 400);
+      }
+    }
+
+    // ============================
+    // フェーズ３チェック
+    // ============================
+    function checkPhase3() {
+      const input = document.getElementById("input-phase3");
+      const msg = document.getElementById("msg-phase3");
+      const val = input.value.trim().replace(/\s/g, "");
+
+      if (val === PHASE3_ANSWER) {
+        input.classList.add("success");
+        msg.className = "msg correct";
+        msg.textContent = "正解！魔法が解けていく…";
+        setTimeout(() => showScreen("screen-success"), 1400);
+      } else {
+        input.classList.add("error");
+        msg.className = "msg wrong";
+        msg.textContent = "ちがうようだ… フェーズ１のことを思い出して。";
+        setTimeout(() => input.classList.remove("error"), 400);
+      }
+    }
+
+    // ============================
+    // 画面切り替え
+    // ============================
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    // Enterキー対応
+    document.getElementById("input-phase2")
+      .addEventListener("keydown", e => e.key === "Enter" && checkPhase2());
+    document.getElementById("input-phase3")
+      .addEventListener("keydown", e => e.key === "Enter" && checkPhase3());
+  </script>
+</body>
+</html>
